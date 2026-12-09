@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOF-FILKOM · Lost at Sea</title>
+<meta name="claude:search" content="An interactive 404 error page for LOF-FILKOM, an open-source lost and found system. A glass aquarium holds floating 404 numbers and lost items like keys, an ID card and an umbrella; you drag and shake the tank to make waves, drop items, and switch on a winter mode where the water freezes and can be cracked open. Dark night-sea look with serif italic headline, fish, seaweed and snow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, calm, night sea — a 404 that turns a dead end into a toy.
+   IDEA: a glass aquarium on a desk; the lost page is just another lost item floating in it.
+   PICTURE: the tank itself, full width, with sloshing water, floating 404 and lost belongings.
+   COLOUR and TYPE: deep sea black-teal ground, aqua accent, ice white; Instrument Serif italic + Inter.
+   LAYOUT: nav, centred headline, tank, control strip, three ways back, footer. */
+:root{color-scheme:dark;--bg:#04090d;--ink:#eaf4f5;--mute:#93a9ad;--aq:#7fe0d0;--line:rgba(255,255,255,.1);--glass:rgba(255,255,255,.05)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0d2a30 0%,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--aq);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);position:relative;z-index:1}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+nav{display:flex;align-items:center;gap:16px;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none;letter-spacing:-.01em}
+.logo svg{color:var(--aq)}
+.links{display:flex;gap:6px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.links a{font-size:14px;text-decoration:none;color:var(--mute);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass)}
+.links a:hover{color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:999px;background:var(--aq);color:#032420;font-weight:600;font-size:14px;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+@media(max-width:760px){.links{display:none}nav{justify-content:space-between}}
+</style>
+<div class="wrap">
+<nav aria-label="Main">
+  <a class="logo" href="#" data-home>
+    <svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 4c3-3 5-3 8 0s5 3 8 0 5-3 8 0"/><path d="M1 10c3-3 5-3 8 0s5 3 8 0 5-3 8 0"/><path d="M1 16c3-3 5-3 8 0s5 3 8 0 5-3 8 0"/></svg>
+    LOF-FILKOM
+  </a>
+  <div class="links">
+    <a href="#" data-to="#/cari">Browse found items</a><a href="#" data-to="#/lapor">Report an item</a><a href="#" data-to="#/status">Track my report</a><a href="#" data-home>Home</a>
+  </div>
+  <a class="cta" href="#" data-to="#/lapor">Report an item →</a>
+</nav>
+</div>
+
+<style>
+.hero{text-align:center;padding:clamp(12px,3vw,32px) 0 clamp(16px,2.5vw,28px)}
+.code{color:var(--aq);font-size:14px;font-weight:500;margin:0 0 6px}
+h1{font:italic 400 clamp(46px,8vw,88px)/1 "Instrument Serif",Georgia,serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--mute);max-width:44ch;margin:14px auto 0;font-size:17px;text-wrap:balance}
+</style>
+<div class="wrap hero">
+  <p class="code">Error 404</p>
+  <h1>Lost at Sea</h1>
+  <p class="sub">This page drifted away like a forgotten umbrella. Give the tank a shake and help it wash back to shore.</p>
+</div>
+
+<style>
+.stage{perspective:1200px}
+.tank{position:relative;height:clamp(360px,58vh,600px);border-radius:26px;overflow:hidden;border:1px solid rgba(255,255,255,.16);background:#061218;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.18),0 0 0 6px rgba(255,255,255,.025);touch-action:none;cursor:grab;will-change:transform}
+.tank.grab{cursor:grabbing}
+.tank canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tank::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.09) 0%,transparent 22%,transparent 78%,rgba(255,255,255,.05) 100%)}
+.cap{position:absolute;left:16px;bottom:16px;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(4,12,16,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);font-size:14px;font-weight:500;pointer-events:none;max-width:calc(100% - 32px)}
+.cap i{width:7px;height:7px;border-radius:50%;background:var(--aq);flex:none;box-shadow:0 0 10px var(--aq)}
+.cap b{color:var(--aq);font-weight:500}
+</style>
+<div class="wrap stage">
+  <div class="tank" id="tank">
+    <canvas id="c" role="img" aria-label="An aquarium with the numbers 404 and lost items floating in water. Drag the tank to make waves."></canvas>
+    <div class="cap" id="cap" aria-live="polite"><i></i><span id="capt">Grab the tank. <b>Shake it.</b></span></div>
+  </div>
+</div>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:18px 0 4px}
+.ctl button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctl button:hover{border-color:rgba(255,255,255,.25)}
+.ctl button[aria-pressed=true]{background:#dff6fb;color:#06222a;border-color:#dff6fb}
+.ctl svg{flex:none}
+.sl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);padding:0 10px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--glass)}
+.sl output{color:var(--ink);font-variant-numeric:tabular-nums;width:3.2em;text-align:right}
+input[type=range]{accent-color:var(--aq);width:110px}
+.sep{width:1px;height:26px;background:var(--line)}
+@media(max-width:600px){.sep{display:none}input[type=range]{width:90px}}
+</style>
+<div class="wrap">
+  <div class="ctl" role="group" aria-label="Tank controls">
+    <button id="bWave"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 9c2-3 4-3 6 0s4 3 6 0 2-2 2-2"/></svg>Send a wave</button>
+    <button id="bShake"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="3" width="8" height="10" rx="2"/><path d="M1 6v4M15 6v4"/></svg>Shake</button>
+    <button id="bTilt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 12 14 6M3 4a7 7 0 0 1 10 0"/></svg>Tilt</button>
+    <button id="bDrop"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v9M4 7l4 4 4-4M3 14h10"/></svg>Drop an item</button>
+    <button id="bBub"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="5" cy="10" r="3"/><circle cx="11" cy="5" r="2"/><circle cx="12" cy="12" r="1.2"/></svg>Bubbles</button>
+    <span class="sep"></span>
+    <button id="bWinter" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v14M2 4.5l12 7M2 11.5l12-7M6 2l2 2 2-2M6 14l2-2 2 2"/></svg>Winter mode</button>
+    <button id="bThaw">Thaw</button>
+    <button id="bSound" aria-pressed="false">Sound off</button>
+    <button id="bMotion" hidden>Use phone motion</button>
+    <span class="sep"></span>
+    <label class="sl">Water <input id="rLevel" type="range" min="30" max="85" value="62"><output id="oLevel">62%</output></label>
+    <label class="sl">Gravity <input id="rGrav" type="range" min="30" max="200" value="100"><output id="oGrav">1.0×</output></label>
+    <button id="bReset">Reset</button>
+  </div>
+</div>
+
+<style>
+.back{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);padding:clamp(36px,5vw,64px) 0;border-bottom:1px solid var(--line)}
+.back h2{font:italic 400 30px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 6px}
+.back p{margin:0 0 12px;color:var(--mute);max-width:36ch}
+.back a{color:var(--aq);font-weight:500;text-decoration:none}
+.back a:hover{text-decoration:underline}
+@media(max-width:760px){.back{grid-template-columns:1fr}}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding:22px 0 36px;color:var(--mute);font-size:14px}
+</style>
+<div class="wrap">
+  <section class="back" aria-label="Ways back">
+    <div><h2>Lost something?</h2><p>Post what you lost, where you last saw it, and get notified when someone finds a match.</p><a href="#" data-to="#/lapor">Report a lost item →</a></div>
+    <div><h2>Found something?</h2><p>Snap a photo, add where you found it, and help it find its way back to its owner.</p><a href="#" data-to="#/lapor">Report a found item →</a></div>
+    <div><h2>Just looking?</h2><p>Browse everything that has washed up on shore, filtered by place, date and category.</p><a href="#" data-to="#/cari">Browse found items →</a></div>
+  </section>
+  <footer>
+    <span>LOF-FILKOM · Open-source lost &amp; found for campuses and communities</span>
+    <a href="https://github.com/ZiellMainn/LOF-FILKOM">View on GitHub</a>
+  </footer>
+</div>
+
+<script>
+{
+// Works on GitHub Pages project sites (user.github.io/REPO/) and on a custom domain.
+const BASE = location.hostname.endsWith('github.io') ? '/' + (location.pathname.split('/')[1] || '') + '/' : '/';
+const HOME_URL = BASE;
+document.querySelectorAll('[data-to]').forEach(a => a.href = BASE + a.dataset.to);
+document.querySelectorAll('[data-home]').forEach(a => a.href = BASE);
+
+const tank = document.getElementById('tank'), cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const snowCv = document.getElementById('snow'), sctx = snowCv.getContext('2d');
+const capt = document.getElementById('capt');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+let W = 0, H = 0, DPR = 1, t = 0;
+
+// ---------- state ----------
+const N = 80; let hh = new Float32Array(N), hv = new Float32Array(N);
+let level = .62, levelT = .62, gScale = 1;
+const G = .32;
+let bodies = [], fish = [], weeds = [], bubbles = [], drops = [], shards = [], cracks = [], flakes = [], pageFlakes = [], rocks = [];
+let crab = {x: 80, dir: 1, step: 0};
+let tk = {x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, pvx: 0, pvy: 0, rot: 0, vr: 0};
+let shakeT = 0, drag = null, winter = false, freeze = 0, broken = false, stress = 0, lockedMsg = false, frostCv = null;
+let motion = {x: 0, y: 0, on: false};
+
+function setCap(html){ capt.innerHTML = html; }
+
+// ---------- sizing ----------
+function resize(){
+  const r = tank.getBoundingClientRect();
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = W * DPR; cv.height = H * DPR;
+  snowCv.width = innerWidth * DPR; snowCv.height = innerHeight * DPR;
+  buildScene(); buildFrost();
+}
+function buildScene(){
+  weeds = []; const nw = Math.round(W / 55);
+  for (let i = 0; i < nw; i++){
+    const edge = i < nw / 2 ? i : nw - i;
+    if (Math.random() < .45 && edge > 2) continue;
+    weeds.push({x: Math.random() * W, h: H * (.14 + Math.random() * .22), w: 3 + Math.random() * 4, ph: Math.random() * 6, c: Math.random() < .5 ? '#2f7a4c' : '#4b9a4a'});
+  }
+  rocks = Array.from({length: 7}, () => ({x: Math.random() * W, r: 14 + Math.random() * 30, s: .5 + Math.random() * .3}));
+  if (!fish.length) fish = Array.from({length: W < 600 ? 6 : 10}, mkFish);
+  flakes = Array.from({length: RM ? 40 : 120}, () => ({x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.8, v: .3 + Math.random() * .7, ph: Math.random() * 6}));
+  pageFlakes = Array.from({length: RM ? 40 : 110}, () => ({x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .5 + Math.random() * 1.6, v: .2 + Math.random() * .6, ph: Math.random() * 6}));
+}
+function mkFish(){ return {x: Math.random() * W, y: H * (.5 + Math.random() * .35), d: Math.random() < .5 ? -1 : 1, s: 7 + Math.random() * 9, sp: .4 + Math.random() * .8, ph: Math.random() * 6, c: ['#3b6fe0', '#4f8ff7', '#7fb6ff', '#5ad1e6', '#c9d6e8'][Math.floor(Math.random() * 5)]}; }
+function buildFrost(){
+  frostCv = document.createElement('canvas'); frostCv.width = W * DPR; frostCv.height = H * DPR;
+  const f = frostCv.getContext('2d'); f.scale(DPR, DPR); f.lineCap = 'round';
+  const branch = (x, y, a, len, w, d) => {
+    if (d > 3 || len < 4) return;
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    f.lineWidth = w; f.strokeStyle = `rgba(235,248,255,${.55 - d * .08})`;
+    f.beginPath(); f.moveTo(x, y); f.lineTo(x2, y2); f.stroke();
+    for (let k = 0; k < 2; k++) branch(x + (x2 - x) * (.4 + k * .3), y + (y2 - y) * (.4 + k * .3), a + (k ? .7 : -.7) + (Math.random() - .5) * .4, len * .5, w * .7, d + 1);
+    branch(x2, y2, a + (Math.random() - .5) * .5, len * .7, w * .8, d + 1);
+  };
+  const n = Math.round((W + H) / 20);
+  for (let i = 0; i < n; i++){
+    const side = Math.floor(Math.random() * 4); let x, y, a;
+    if (side === 0){ x = Math.random() * W; y = 0; a = Math.PI / 2; }
+    else if (side === 1){ x = W; y = Math.random() * H; a = Math.PI; }
+    else if (side === 2){ x = Math.random() * W; y = H; a = -Math.PI / 2; }
+    else { x = 0; y = Math.random() * H; a = 0; }
+    branch(x, y, a + (Math.random() - .5) * .9, 10 + Math.random() * 30, 1.2, 0);
+  }
+  const g = f.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+  g.addColorStop(0, 'rgba(220,240,255,0)'); g.addColorStop(1, 'rgba(220,240,255,.35)');
+  f.fillStyle = g; f.fillRect(0, 0, W, H);
+}
+
+// ---------- bodies ----------
+const ITEMS = ['key', 'card', 'bottle', 'umbrella', 'buds', 'book'];
+function mkBodies(){
+  bodies = [];
+  const gs = Math.min(W * (W < 600 ? .26 : .17), H * .36, 170);
+  ['4', '0', '4'].forEach((g, i) => bodies.push({k: 'glyph', g, s: gs, r: gs * .42, x: W * (.28 + i * .22), y: H * .2 - i * 20, vx: 0, vy: 0, a: (Math.random() - .5) * .3, va: 0, d: .7}));
+  bodies.push({k: 'pill', s: 1, r: 46, x: W * .7, y: H * .1, vx: 0, vy: 0, a: -.1, va: 0, d: .45});
+  const n = W < 600 ? 3 : 5;
+  for (let i = 0; i < n; i++) addItem(ITEMS[i], W * (.12 + i * .19), H * .15);
+}
+function addItem(kind, x, y){
+  const s = Math.max(26, Math.min(H * .085, 46));
+  bodies.push({k: kind || ITEMS[Math.floor(Math.random() * ITEMS.length)], s, r: s * .62, x: x ?? W * (.15 + Math.random() * .7), y: y ?? -s, vx: (Math.random() - .5) * 2, vy: 2, a: Math.random() * 6, va: (Math.random() - .5) * .1, d: .5 + Math.random() * .3});
+}
+
+// ---------- water helpers ----------
+const baseY = () => H * (1 - level);
+const sandY = () => H - Math.max(26, H * .07);
+function surf(x){
+  const f = Math.max(0, Math.min(N - 1.001, x / W * (N - 1))), i = Math.floor(f), u = f - i;
+  return baseY() - (hh[i] * (1 - u) + hh[i + 1] * u);
+}
+function poke(x, v){ const i = Math.max(0, Math.min(N - 1, Math.round(x / W * (N - 1)))); hv[i] += v; }
+
+// ---------- audio ----------
+let AC = null, soundOn = false, lastSnd = 0;
+function noise(dur, freq, q, vol){
+  if (!soundOn || !AC) return;
+  const now = AC.currentTime; if (now - lastSnd < .06) return; lastSnd = now;
+  const b = AC.createBuffer(1, AC.sampleRate * dur, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
+  s.buffer = b; s.connect(f).connect(g).connect(AC.destination); s.start();
+}
+const splash = k => noise(.35, 500 + Math.random() * 400, .8, Math.min(.5, k));
+const crackSnd = () => noise(.18, 2600, 3, .6);
+
+// ---------- ice ----------
+function addCrack(x0){
+  const y0 = surf(x0); let x = x0, y = y0; const pts = [[x, y]];
+  const depth = Math.min(H * .45, sandY() - y0 - 10);
+  for (let i = 0; i < 9; i++){ x += (Math.random() - .5) * 46; y += depth / 9; pts.push([x, y]); }
+  const br = []; const s = pts[2 + Math.floor(Math.random() * 4)]; let bx = s[0], by = s[1]; br.push([bx, by]);
+  for (let i = 0; i < 4; i++){ bx += (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 22); by += 10 + Math.random() * 16; br.push([bx, by]); }
+  cracks.push(pts, br); crackSnd();
+}
+function shatter(){
+  broken = true; winter = false; syncWinter(); crackSnd();
+  for (let k = 0; k < 28; k++){
+    const x = Math.random() * W, r = 10 + Math.random() * 24, n = 3 + Math.floor(Math.random() * 3);
+    shards.push({x, y: surf(x), vx: (Math.random() - .5) * 7, vy: -2 - Math.random() * 7, a: Math.random() * 6, va: (Math.random() - .5) * .2, life: 1, p: Array.from({length: n}, (_, i) => { const a = i / n * Math.PI * 2 + Math.random() * .6; return [Math.cos(a) * r * (.6 + Math.random() * .5), Math.sin(a) * r * .5 * (.6 + Math.random() * .5)]; })});
+  }
+  for (let i = 0; i < N; i++) hv[i] += (Math.random() - .5) * 14;
+  bodies.forEach(b => { b.vy -= 3 + Math.random() * 4; b.vx += (Math.random() - .5) * 5; b.va += (Math.random() - .5) * .2; });
+  setCap('The ice broke. <b>Everything is afloat again.</b>');
+}
+const locked = () => freeze > .92 && !broken;
+function hitIce(x, amount){ stress += amount; const target = Math.floor(stress * 7); while (cracks.length / 2 < target && stress < 1) addCrack(x ?? Math.random() * W); if (stress >= 1) shatter(); }
+
+// ---------- step ----------
+function step(){
+  t++;
+  level += (levelT - level) * .03;
+  // tank spring + shake
+  if (!drag || drag.kind !== 'tank'){ tk.vx += -.09 * tk.x - .18 * tk.vx; tk.vy += -.09 * tk.y - .18 * tk.vy; tk.x += tk.vx; tk.y += tk.vy; }
+  let sx = 0;
+  if (shakeT > 0){ shakeT--; sx = Math.sin(shakeT * .85) * 34 * Math.min(1, shakeT / 20); }
+  tk.vr += -.06 * tk.rot - .12 * tk.vr; tk.rot += tk.vr;
+  const X = tk.x + sx, Y = tk.y;
+  const vx = X - tk.px, vy = Y - tk.py; let ax = vx - tk.pvx, ay = vy - tk.pvy;
+  tk.px = X; tk.py = Y; tk.pvx = vx; tk.pvy = vy;
+  if (motion.on){ ax += motion.x * .5; ay += motion.y * .3; }
+  ax = Math.max(-14, Math.min(14, ax)); ay = Math.max(-14, Math.min(14, ay));
+  tank.style.transform = `translate(${X}px,${Y}px) rotate(${tk.rot}rad)`;
+  const side = Math.sin(tk.rot) * G * gScale * 6;
+  const jolt = Math.abs(ax) + Math.abs(ay);
+
+  // freeze
+  if (winter && !broken) freeze = Math.min(1, freeze + .006);
+  else freeze = Math.max(0, freeze - (broken ? .02 : .008));
+  if (broken && freeze === 0){ broken = false; stress = 0; cracks = []; }
+  if (!winter && !broken && freeze < .1){ cracks = []; stress = 0; }
+  if (locked() && !lockedMsg){ lockedMsg = true; setCap(TOUCH ? 'Frozen solid. <b>Tap or shake to break the ice.</b>' : 'Frozen solid. <b>Shake it to break the ice.</b>'); }
+  if (locked() && jolt > 2) hitIce(null, jolt * .006);
+
+  // water
+  if (!locked()){
+    for (let i = 0; i < N; i++){
+      const p = i / (N - 1) - .5;
+      hv[i] += -ax * 1.1 * p + ay * .25 - side * p * 2;
+      hv[i] += -.022 * hh[i] - .012 * hv[i];
+      hv[i] *= 1 - .15 * freeze; hh[i] += hv[i];
+      hh[i] = Math.max(-H * .3, Math.min(H * .3, hh[i]));
+    }
+    for (let pass = 0; pass < 4; pass++){
+      for (let i = 1; i < N; i++){ const d = .24 * (hh[i] - hh[i - 1]); hv[i - 1] += d; hv[i] -= d; }
+    }
+    if (jolt > 6) splash(jolt / 30);
+    for (let i = 0; i < N; i += 3) if (hv[i] > 3.5 && Math.random() < .3){
+      const x = i / (N - 1) * W;
+      for (let k = 0; k < 3; k++) drops.push({x, y: surf(x), vx: (Math.random() - .5) * 3, vy: -hv[i] * (.5 + Math.random() * .5), r: 1 + Math.random() * 2});
+    }
+  }
+
+  // bodies
+  const fl = sandY();
+  for (const b of bodies){
+    if (locked() && drag?.b !== b){ continue; }
+    if (drag?.b === b){ b.vx = (drag.x - b.x) * .25; b.vy = (drag.y - b.y) * .25; b.va *= .9; }
+    else {
+      b.vy += G * gScale; b.vx += side * .05;
+      const sy = surf(b.x), sub = Math.max(0, Math.min(1, (b.y + b.r - sy) / (2 * b.r)));
+      b.vy -= G * gScale * sub / b.d;
+      if (sub > 0){
+        b.vx *= 1 - .035 * sub; b.vy *= 1 - .07 * sub; b.va *= .96;
+        b.vx -= ax * .55 * sub; b.vy -= ay * .4 * sub;
+        if (sub < 1){ const sl = (surf(b.x + 6) - surf(b.x - 6)) / 12; b.vx -= sl * .6; b.va += sl * .004; }
+        if (b.k === 'glyph' || b.k === 'pill'){ b.a = Math.atan2(Math.sin(b.a), Math.cos(b.a)); b.va += -b.a * .006 * sub; }
+        if (sub < .9 && Math.abs(b.vy) > 2) { poke(b.x, b.vy * .25); }
+      } else b.va *= .995;
+    }
+    b.x += b.vx; b.y += b.vy; b.a += b.va;
+    if (b.x < b.r){ b.x = b.r; b.vx = Math.abs(b.vx) * .4; }
+    if (b.x > W - b.r){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * .4; }
+    if (b.y > fl - b.r * .7){ b.y = fl - b.r * .7; b.vy = -Math.abs(b.vy) * .3; b.vx *= .9; }
+    if (b.y < b.r * .6){ b.y = b.r * .6; b.vy = Math.abs(b.vy) * .3; }
+  }
+  for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++){
+    const a = bodies[i], b = bodies[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = a.r + b.r;
+    if (d < m && !locked()){
+      const o = (m - d) / 2, nx = dx / d, ny = dy / d;
+      a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+      const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rv < 0){ const imp = rv * .6; a.vx += imp * nx; a.vy += imp * ny; b.vx -= imp * nx; b.vy -= imp * ny; a.va += imp * .004; b.va -= imp * .004; }
+    }
+  }
+
+  // fish, bubbles, drops, shards, crab
+  const slow = locked() ? .15 : 1;
+  for (const f of fish){
+    if (jolt > 8 && Math.random() < .2) { f.d *= -1; f.sp = 2.4; }
+    f.sp += (0.6 - f.sp) * .01; f.x += f.d * f.sp * slow; f.ph += .1 * slow;
+    f.y += Math.sin(f.ph * .3) * .3 * slow;
+    const top = surf(f.x) + 24 + freeze * 20, bot = fl - 18;
+    f.y = Math.max(top, Math.min(bot, f.y));
+    if (f.x < -30) f.x = W + 20; if (f.x > W + 30) f.x = -20;
+  }
+  if (Math.random() < .04) bubbles.push({x: Math.random() * W, y: fl, r: 1.5 + Math.random() * 3, ph: Math.random() * 6});
+  for (const b of bubbles){ b.y -= .6 + b.r * .25; b.ph += .08; b.x += Math.sin(b.ph) * .4; const top = surf(b.x) + (locked() ? 16 : 0); if (b.y < top){ if (locked()) b.y = top; else b.dead = true; } }
+  bubbles = bubbles.filter(b => !b.dead).slice(-160);
+  for (const d of drops){ d.vy += G * gScale; d.x += d.vx; d.y += d.vy; if (d.vy > 0 && d.y > surf(d.x)) d.dead = true; }
+  drops = drops.filter(d => !d.dead && d.x > 0 && d.x < W).slice(-200);
+  for (const s of shards){
+    s.vy += G * gScale; const sub = s.y > surf(s.x) ? 1 : 0;
+    s.vy -= G * gScale * sub / .9; s.vx *= 1 - .03 * sub; s.vy *= 1 - .06 * sub;
+    s.x += s.vx; s.y += s.vy; s.a += s.va; s.life -= .0025;
+    if (s.x < 10 || s.x > W - 10) s.vx *= -.5;
+  }
+  shards = shards.filter(s => s.life > 0);
+  if (!locked()){ crab.step += .12; crab.x += crab.dir * .45; if (crab.x < 40 || crab.x > W - 40 || Math.random() < .002) crab.dir *= -1; }
+  for (const f of flakes){ f.y += f.v; f.x += Math.sin((t + f.ph * 60) * .02) * .3; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } }
+  for (const f of pageFlakes){ f.y += f.v; f.x += Math.sin((t + f.ph * 60) * .015) * .25; if (f.y > innerHeight) { f.y = -4; f.x = Math.random() * innerWidth; } }
+}
+
+// ---------- drawing ----------
+function rr(c, x, y, w, h, r){ c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function waterPath(){
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let i = 0; i < N; i++) ctx.lineTo(i / (N - 1) * W, baseY() - hh[i]);
+  ctx.lineTo(W, H); ctx.closePath();
+}
+function drawBody(b){
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+  const s = b.s;
+  if (b.k === 'glyph'){
+    ctx.font = `800 ${s}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 7; i > 0; i--){ ctx.fillStyle = `rgba(${90 + i * 6},${150 + i * 6},${170 + i * 5},1)`; ctx.fillText(b.g, i * .9, i * 1.1); }
+    const g = ctx.createLinearGradient(0, -s / 2, 0, s / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#bfe9f3');
+    ctx.fillStyle = g; ctx.fillText(b.g, 0, 0);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.strokeText(b.g, 0, 0);
+  } else if (b.k === 'pill'){
+    rr(ctx, -74, -20, 148, 40, 20); ctx.fillStyle = 'rgba(240,250,250,.94)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+    ctx.fillStyle = '#082a2b'; ctx.font = '600 14px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Take me home  →', 0, 1);
+  } else if (b.k === 'key'){
+    ctx.strokeStyle = '#e8c15a'; ctx.fillStyle = '#e8c15a'; ctx.lineWidth = s * .14;
+    ctx.beginPath(); ctx.arc(-s * .35, 0, s * .26, 0, 7); ctx.stroke();
+    ctx.fillRect(-s * .1, -s * .06, s * .75, s * .12); ctx.fillRect(s * .4, 0, s * .1, s * .22); ctx.fillRect(s * .55, 0, s * .1, s * .16);
+  } else if (b.k === 'card'){
+    rr(ctx, -s * .7, -s * .45, s * 1.4, s * .9, 6); ctx.fillStyle = '#e9f1fb'; ctx.fill();
+    ctx.fillStyle = '#2d5fbf'; ctx.fillRect(-s * .7, -s * .45, s * 1.4, s * .2);
+    ctx.fillStyle = '#9fb3cc'; ctx.fillRect(-s * .58, -s * .15, s * .38, s * .46);
+    ctx.fillStyle = '#7c8ea8'; ctx.fillRect(-s * .1, -s * .1, s * .65, s * .08); ctx.fillRect(-s * .1, s * .06, s * .5, s * .08);
+  } else if (b.k === 'bottle'){
+    rr(ctx, -s * .24, -s * .45, s * .48, s * 1.05, s * .14); ctx.fillStyle = '#41a9c4'; ctx.fill();
+    ctx.fillStyle = '#1d3d4d'; ctx.fillRect(-s * .16, -s * .62, s * .32, s * .2);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-s * .14, -s * .3, s * .07, s * .7);
+  } else if (b.k === 'umbrella'){
+    ctx.fillStyle = '#e2574c'; ctx.beginPath(); ctx.arc(0, 0, s * .6, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#9c2f28'; ctx.lineWidth = 2; for (const k of [-.3, 0, .3]){ ctx.beginPath(); ctx.moveTo(0, -s * .6); ctx.lineTo(k * s * 1.8, 0); ctx.stroke(); }
+    ctx.strokeStyle = '#3a2a22'; ctx.lineWidth = s * .08; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, s * .5); ctx.arc(s * .1, s * .5, s * .1, Math.PI, 0, true); ctx.stroke();
+  } else if (b.k === 'buds'){
+    rr(ctx, -s * .42, -s * .3, s * .84, s * .6, s * .3); ctx.fillStyle = '#f4f6f7'; ctx.fill();
+    ctx.strokeStyle = '#b8c3c7'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-s * .42, -s * .04); ctx.lineTo(s * .42, -s * .04); ctx.stroke();
+    ctx.fillStyle = '#8fd3c4'; ctx.beginPath(); ctx.arc(0, s * .14, s * .04, 0, 7); ctx.fill();
+  } else if (b.k === 'book'){
+    rr(ctx, -s * .45, -s * .55, s * .9, s * 1.1, 4); ctx.fillStyle = '#f2c66d'; ctx.fill();
+    ctx.fillStyle = '#c4923b'; for (let i = 0; i < 6; i++){ ctx.beginPath(); ctx.arc(-s * .45, -s * .42 + i * s * .17, s * .05, 0, 7); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(-s * .2, -s * .3, s * .48, s * .1);
+  }
+  ctx.restore();
+}
+function drawFish(f){
+  ctx.save(); ctx.translate(f.x, f.y); ctx.scale(f.d, 1);
+  const s = f.s, w = Math.sin(f.ph) * .3;
+  ctx.fillStyle = f.c;
+  ctx.beginPath(); ctx.ellipse(0, 0, s, s * .45, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-s * .85, 0); ctx.lineTo(-s * 1.6, -s * .5 + w * s); ctx.lineTo(-s * 1.6, s * .5 + w * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.ellipse(s * .1, -s * .12, s * .55, s * .14, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#071018'; ctx.beginPath(); ctx.arc(s * .55, -s * .08, s * .09, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawCrab(){
+  const y = sandY() - 6, x = crab.x, k = Math.sin(crab.step) * 3;
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = '#c85a3a'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  for (const sd of [-1, 1]) for (let i = 0; i < 3; i++){ ctx.beginPath(); ctx.moveTo(sd * 10, 2 + i * 2); ctx.lineTo(sd * (18 + i * 3), 10 + (i % 2 ? k : -k)); ctx.stroke(); }
+  ctx.fillStyle = '#d9663f'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 10, 0, 0, 7); ctx.fill();
+  for (const sd of [-1, 1]){ ctx.beginPath(); ctx.arc(sd * 22, -10 + (sd > 0 ? k : -k) * .5, 6, 0, 7); ctx.fill(); ctx.fillStyle = '#0b0b0b'; ctx.beginPath(); ctx.arc(sd * 5, -12, 2, 0, 7); ctx.fill(); ctx.fillStyle = '#d9663f'; }
+  ctx.restore();
+}
+function draw(){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // air
+  const air = ctx.createLinearGradient(0, 0, 0, H); air.addColorStop(0, '#06131a'); air.addColorStop(1, '#0a1f26');
+  ctx.fillStyle = air; ctx.fillRect(0, 0, W, H);
+  // water body
+  waterPath();
+  const wg = ctx.createLinearGradient(0, baseY() - 40, 0, H); wg.addColorStop(0, '#1d5a5c'); wg.addColorStop(.5, '#0f3c42'); wg.addColorStop(1, '#0a2a30');
+  ctx.fillStyle = wg; ctx.fill();
+  ctx.save(); waterPath(); ctx.clip();
+  if (!RM){ for (let i = 0; i < 4; i++){ const x = W * (.15 + i * .25) + Math.sin(t * .006 + i) * 40; const g = ctx.createLinearGradient(0, baseY(), 0, H); g.addColorStop(0, 'rgba(180,255,240,.10)'); g.addColorStop(1, 'rgba(180,255,240,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 30, baseY() - 20); ctx.lineTo(x + 30, baseY() - 20); ctx.lineTo(x + 120, H); ctx.lineTo(x - 40, H); ctx.fill(); } }
+  // rocks + weeds
+  const sy = sandY();
+  for (const r of rocks){ ctx.fillStyle = '#16262a'; ctx.beginPath(); ctx.ellipse(r.x, sy, r.r, r.r * r.s, 0, Math.PI, 0); ctx.fill(); }
+  const sway = (hh[N >> 1] - hh[0]) * .01;
+  for (const w of weeds){
+    ctx.strokeStyle = w.c; ctx.lineWidth = w.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(w.x, sy + 4);
+    const segs = 6; for (let i = 1; i <= segs; i++){ const p = i / segs; ctx.lineTo(w.x + Math.sin(t * .02 * (1 - freeze * .95) + w.ph + p * 2) * 10 * p + sway * 40 * p, sy - w.h * p); } ctx.stroke();
+  }
+  for (const f of fish) drawFish(f);
+  for (const b of bubbles){ ctx.strokeStyle = 'rgba(210,250,255,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); }
+  ctx.restore();
+  // sand
+  ctx.fillStyle = '#2b2a22'; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, sy + Math.sin(x * .02) * 4); ctx.lineTo(W, H); ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,200,.08)'; for (let i = 0; i < 70; i++) ctx.fillRect((i * 137.5) % W, sy + 6 + (i * 53) % (H - sy), 2, 2);
+  drawCrab();
+  // bodies, then front water tint over submerged parts
+  for (const b of bodies) drawBody(b);
+  ctx.save(); waterPath(); ctx.clip(); ctx.fillStyle = 'rgba(20,90,95,.28)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // surface line
+  ctx.beginPath(); for (let i = 0; i < N; i++){ const x = i / (N - 1) * W, y = baseY() - hh[i]; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.strokeStyle = 'rgba(200,255,245,.75)'; ctx.lineWidth = 2; ctx.stroke();
+  for (const d of drops){ ctx.fillStyle = 'rgba(200,250,245,.8)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill(); }
+  // ice
+  if (freeze > 0){
+    ctx.save(); waterPath(); ctx.clip();
+    ctx.fillStyle = `rgba(205,238,250,${.16 * freeze})`; ctx.fillRect(0, 0, W, H);
+    const th = 10 + 22 * freeze;
+    ctx.beginPath(); for (let i = 0; i < N; i++){ const x = i / (N - 1) * W; i ? ctx.lineTo(x, baseY() - hh[i]) : ctx.moveTo(x, baseY() - hh[i]); }
+    for (let i = N - 1; i >= 0; i--) ctx.lineTo(i / (N - 1) * W, baseY() - hh[i] + th);
+    const ig = ctx.createLinearGradient(0, baseY() - 20, 0, baseY() + th); ig.addColorStop(0, `rgba(245,252,255,${.92 * freeze})`); ig.addColorStop(1, `rgba(185,225,240,${.45 * freeze})`);
+    ctx.fillStyle = ig; ctx.fill();
+    ctx.lineCap = 'round';
+    for (const c of cracks){ ctx.beginPath(); c.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = `rgba(20,50,60,${.5 * freeze})`; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${.95 * freeze})`; ctx.lineWidth = 1.4; ctx.stroke(); }
+    ctx.restore();
+    ctx.globalAlpha = freeze; ctx.drawImage(frostCv, 0, 0, W, H); ctx.globalAlpha = 1;
+  }
+  for (const s of shards){
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); ctx.globalAlpha = Math.min(1, s.life * 2);
+    ctx.beginPath(); s.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.fillStyle = 'rgba(230,248,255,.85)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  }
+  // snow inside tank
+  const snowA = Math.max(freeze, winter ? 1 : 0);
+  if (snowA > .01){ ctx.fillStyle = `rgba(255,255,255,${.85 * snowA})`; for (const f of flakes){ if (f.y < surf(f.x)){ ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); } } }
+  // page snow
+  sctx.setTransform(DPR, 0, 0, DPR, 0, 0); sctx.clearRect(0, 0, innerWidth, innerHeight);
+  if (snowA > .01){ sctx.fillStyle = `rgba(255,255,255,${.55 * snowA})`; for (const f of pageFlakes){ sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 7); sctx.fill(); } }
+}
+function loop(){ step(); draw(); requestAnimationFrame(loop); }
+
+// ---------- input ----------
+function local(e){ const r = cv.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2, c = Math.cos(-tk.rot), s = Math.sin(-tk.rot), dx = e.clientX - cx, dy = e.clientY - cy; return {x: dx * c - dy * s + W / 2, y: dx * s + dy * c + H / 2}; }
+tank.addEventListener('pointerdown', e => {
+  initAudio();
+  const p = local(e);
+  let hit = null; for (let i = bodies.length - 1; i >= 0; i--){ const b = bodies[i]; if (Math.hypot(b.x - p.x, b.y - p.y) < b.r * 1.05){ hit = b; break; } }
+  if (locked()){ hitIce(p.x, .09); return; }
+  tank.setPointerCapture(e.pointerId);
+  if (hit) drag = {kind: 'body', b: hit, x: p.x, y: p.y, sx: e.clientX, sy: e.clientY, t0: performance.now()};
+  else { drag = {kind: 'tank', ox: tk.x - e.clientX, oy: tk.y - e.clientY}; tank.classList.add('grab'); }
+});
+tank.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (drag.kind === 'body'){ const p = local(e); drag.x = p.x; drag.y = p.y; }
+  else { tk.x = Math.max(-90, Math.min(90, drag.ox + e.clientX)); tk.y = Math.max(-40, Math.min(40, drag.oy + e.clientY)); tk.vx = tk.vy = 0; }
+});
+function endDrag(e){
+  if (!drag) return;
+  if (drag.kind === 'body' && drag.b.k === 'pill' && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 8 && performance.now() - drag.t0 < 350) goHome();
+  drag = null; tank.classList.remove('grab');
+}
+tank.addEventListener('pointerup', endDrag); tank.addEventListener('pointercancel', endDrag);
+function goHome(){ if (HOME_URL) location.href = HOME_URL; else setCap('Heading home… <b>back to shore.</b>'); }
+
+const $ = id => document.getElementById(id);
+$('bWave').onclick = () => { initAudio(); if (locked()) return hitIce(W * .1, .2); for (let i = 0; i < 6; i++) hv[i] += 16 - i * 2; splash(.4); };
+$('bShake').onclick = () => { initAudio(); shakeT = 60; };
+$('bTilt').onclick = () => { initAudio(); tk.vr += (Math.random() < .5 ? -1 : 1) * .035; };
+$('bDrop').onclick = () => { if (locked()) return; if (bodies.length < 18) addItem(); };
+$('bBub').onclick = () => { for (let i = 0; i < 40; i++) bubbles.push({x: Math.random() * W, y: sandY() - Math.random() * 20, r: 1.5 + Math.random() * 4, ph: Math.random() * 6}); };
+function syncWinter(){ $('bWinter').setAttribute('aria-pressed', winter); }
+$('bWinter').onclick = () => {
+  winter = !winter; broken = false; lockedMsg = false; syncWinter();
+  setCap(winter ? 'Winter mode. <b>It freezes over.</b>' : 'Thawing out. <b>Back to the sea.</b>');
+};
+$('bThaw').onclick = () => { winter = false; lockedMsg = false; syncWinter(); setCap('Thawing out. <b>Back to the sea.</b>'); };
+function initAudio(){ if (soundOn && !AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {} } }
+$('bSound').onclick = e => { soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed', soundOn); e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off'; initAudio(); AC?.resume?.().catch(() => {}); };
+$('rLevel').oninput = e => { levelT = e.target.value / 100; $('oLevel').textContent = e.target.value + '%'; };
+$('rGrav').oninput = e => { gScale = e.target.value / 100; $('oGrav').textContent = gScale.toFixed(1) + '×'; };
+$('bReset').onclick = () => {
+  hh.fill(0); hv.fill(0); winter = broken = lockedMsg = false; freeze = stress = 0; cracks = []; shards = []; drops = []; syncWinter();
+  $('rLevel').value = 62; levelT = .62; $('oLevel').textContent = '62%'; $('rGrav').value = 100; gScale = 1; $('oGrav').textContent = '1.0×';
+  mkBodies(); setCap('Grab the tank. <b>Shake it.</b>');
+};
+if ('DeviceMotionEvent' in window && TOUCH){
+  const mb = $('bMotion'); mb.hidden = false;
+  mb.onclick = async () => {
+    try {
+      if (typeof DeviceMotionEvent.requestPermission === 'function'){ const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') throw 0; }
+      addEventListener('devicemotion', ev => { const a = ev.acceleration || {}; motion.x = -(a.x || 0); motion.y = (a.y || 0); motion.on = true; });
+      mb.textContent = 'Phone motion on'; mb.setAttribute('aria-pressed', 'true'); setCap('On your phone, <b>just shake it.</b>');
+    } catch (_) { setCap('Motion isn’t available here. <b>Drag the tank instead.</b>'); }
+  };
+}
+if (TOUCH) setCap('Drag the tank. <b>Make some waves.</b>');
+
+new ResizeObserver(() => { const oW = W; resize(); if (!oW || Math.abs(oW - W) > 80) mkBodies(); }).observe(tank);
+addEventListener('resize', () => { snowCv.width = innerWidth * DPR; snowCv.height = innerHeight * DPR; });
+resize(); mkBodies();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
